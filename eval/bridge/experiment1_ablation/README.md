@@ -215,6 +215,8 @@ three runs are genuine samples of run-to-run variance even though they, too,
 were never passed an explicit seed. mimic-video could be given the same
 property by plumbing a varying seed into the pipeline call; that has not been
 done, so mimic's numbers here are single deterministic measurements.
+Deferred (2026-11-29): rerun the baseline and the key conditions with
+seeds 0-2, like F1-VLA's 288 episodes, if the advisor asks for it.
 
 ## Baseline sanity re-run (2026-08-17)
 
