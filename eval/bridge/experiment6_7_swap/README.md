@@ -1,0 +1,81 @@
+# Experiments 6–7 — Graded and horizon-shifted foresight replacement (mimic-video)
+
+**Questions (advisor's points 1 and 6).** (6) Replace the forecast with one from
+another episode, another task or another scene: how wrong must the forecast be
+before the action and the success change? (7) Feed a forecast made for an
+earlier or later moment: does the timing of the predicted future matter?
+Method: interchange interventions (Geiger et al., 2021), as in F1-VLA's and
+LDA-1B's `experiment6_7_swap` (this directory follows their design).
+
+## What is replaced, and what is not
+
+The decoder reads one context of 19,200 tokens: tokens 0–2399 are the 2
+observed latent frames (the 5 input frames), tokens 2400–19199 the future
+positions (Experiment 1, `ablation_sanity/future_removal_test.py`). Experiment
+1's replacements changed the whole context and so removed perception too. Here
+**only the 16,800 future tokens** are replaced by a donor's; the observed
+tokens, the robot state, the instruction and the decoder seed stay the
+decision's own (`vam_swap_inference.py`).
+
+**Limit of this design at the deployed depth (stop=1).** The future positions
+at stop=1 are mostly the processed observation plus the instruction: their
+content depends little on the video seed (Experiment 9). A donor's future
+tokens therefore also carry the *donor's perception*, and a replacement that
+hurts cannot be read as "the decoder needs the correct forecast" without that
+caveat. This is the same confound Experiment 1 documents.
+
+## Conditions
+
+| `SWAP` | donor of the future tokens | point |
+|---|---|---|
+| `control` | the decision's own future tokens, fed back through the same hook (must reproduce the own action) | check |
+| `own:-2`, `own:-1` | this rollout's own future tokens of decision k−2 / k−1 | 6 (earlier) |
+| `own:+1`, `own:+2` | own future tokens the deployed policy would have at decision k+1 / k+2 (lookahead) | 6 (later) |
+| `bank:same_task` | another episode of the same task ((e+1) mod 24), same decision index | 1 |
+| `bank:other_task` | another task on the same table (Carrot → Spoon → Stack → Carrot; not defined for Eggplant), same episode id and decision index | 1 |
+| `bank:other_scene` | the other scene (table tasks ← Eggplant, Eggplant ← Carrot), same episode id and decision index | 1 |
+| `real:static` | training-style context (`video2world2action_gtvid.py` construction, observed clip + future video noised to the stop=1 sigma) whose future is the current frame repeated 56 times | 6 (no future) |
+| `real:0` | the same construction with the true next 56 frames (lookahead under the normal policy; frames past the episode end repeat the last one, as in training) | 6 (oracle) |
+
+Bank donors use the stored 5-frame input clip of the donor episode (deployed policy, `control` run with
+`BANK_STORE=1`; video seed 0) and recompute its context with the donor's own
+instruction, time matched by decision index. Donors that cannot exist (first decisions, end of the episode, shorter donor) fall back to the
+nearest available one and are flagged (`fallback`).
+
+**Scope decisions.** (i) Horizon-shifted *real* frames beyond the static and
+the true-future (+0) conditions (e.g. the future clip shifted by ±8 or +16
+frames) are not run: every such condition needs a lookahead of 56+ frames per
+decision, and at stop=1 the content of the real future is heavily noised
+(sigma 68 of 80). (ii) A whole-context swap is not repeated (it is Experiment
+1's shuffle). (iii) `real:0` and `real:static` pass through the training-style
+construction, so a difference between them and `control` also contains the
+difference between "own sampled future" and "real video, noised"; `real:static` vs `real:0`
+isolates the future content, `control` is not their like-for-like reference.
+
+## Lookahead and exactness
+
+`EnvTap` (F1-VLA's) builds a second environment of the same episode, replays
+every executed action and compares the simulator state with the main one
+(`lookahead_diff`, stored per decision). The policy's Python state (image /
+proprio history, action plan, target position) is rewound to before the
+current step and restored after the lookahead, so the main rollout is not
+touched. Checks: `control` with `DIAG=1` captures the future tokens the
+lookahead predicts for the next decision and compares them with the next
+decision's own tokens (`diag_prev_lookahead_rel` = 0 expected).
+
+Executed chunk: first 5 of 15 planned steps (deployed), decoded from the swapped
+context with decoder seed 0. Reference floor: own context from video seed 1.
+
+## Files
+
+`vam_swap_inference.py` policy, `main_inference_swap.py` entry point,
+`swap_closed_loop.slurm` job script (env vars `SWAP`, `TASK`, `SEED`, `BANK_STORE`, `DIAG`, `TAG`),
+`analyze_exp67.py` analysis (paired with `control`; `--smoke` for the 2-episode runs).
+Records (scratch): `outputs/exp67/records/<cond>_seed<S><TAG>/<TASK>/episode_NNN.npz`;
+bank: `outputs/exp67/bank<TAG>/<TASK>/`; `outputs` is a scratch symlink
+(`setup_scratch_links.sh`).
+
+## Status
+
+**2026-12-01: smoke runs (2 Carrot episodes, `control` + DIAG, `own:+1`, `real:0`) in progress; full
+runs not launched.**

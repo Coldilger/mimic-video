@@ -12,3 +12,4 @@ __pycache__/
 # regenerable from extract.slurm.
 eval/*/experiment*/*.npz
 eval/*/experiment*/*.out
+outputs
