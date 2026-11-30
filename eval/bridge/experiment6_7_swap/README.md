@@ -35,7 +35,7 @@ caveat. This is the same confound Experiment 1 documents.
 | `bank:other_task` | another task on the same table (Carrot → Spoon → Stack → Carrot; not defined for Eggplant), same episode id and decision index | 1 |
 | `bank:other_scene` | the other scene (table tasks ← Eggplant, Eggplant ← Carrot), same episode id and decision index | 1 |
 | `real:static` | training-style context (`video2world2action_gtvid.py` construction, observed clip + future video noised to the stop=1 sigma) whose future is the current frame repeated 56 times | 6 (no future) |
-| `real:0` | the same construction with the true next 56 frames (lookahead under the normal policy; frames past the episode end repeat the last one, as in training) | 6 (oracle) |
+| `real:0` | the same construction with the true next 56 frames (lookahead under the normal policy; the copy keeps simulating past the episode limit, so the 56 frames always exist) | 6 (oracle) |
 
 Bank donors use the stored 5-frame input clip of the donor episode (deployed policy, `control` run with
 `BANK_STORE=1`; video seed 0) and recompute its context with the donor's own
@@ -47,7 +47,7 @@ the true-future (+0) conditions (e.g. the future clip shifted by ±8 or +16
 frames) are not run: every such condition needs a lookahead of 56+ frames per
 decision, and at stop=1 the content of the real future is heavily noised
 (sigma 68 of 80). (ii) A whole-context swap is not repeated (it is Experiment
-1's shuffle). (iii) `real:0` and `real:static` pass through the training-style
+1's shuffle). (iii) the noise of the training-style contexts is the same draw as the own context's (seed 0, `arch_invariant_rand`), so a difference to `control` is the future's content plus the difference between the own sampled future (x0 prediction) and a real video noised to the stop sigma; `real:0` and `real:static` pass through the training-style
 construction, so a difference between them and `control` also contains the
 difference between "own sampled future" and "real video, noised"; `real:static` vs `real:0`
 isolates the future content, `control` is not their like-for-like reference.

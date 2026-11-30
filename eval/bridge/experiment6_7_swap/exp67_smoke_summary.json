@@ -1,0 +1,106 @@
+{
+ "closed_loop": {
+  "own_p1": {
+   "n": 2,
+   "base_successes": 0,
+   "cond_successes": 0,
+   "diff": 0.0,
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "mcnemar_p": 1.0,
+   "discordant_base_only": 0,
+   "discordant_cond_only": 0,
+   "per_task": {
+    "PutCarrotOnPlateInScene-v0": {
+     "n": 2,
+     "base": 0,
+     "cond": 0
+    }
+   },
+   "holm_p": 1.0
+  },
+  "real_0": {
+   "n": 2,
+   "base_successes": 0,
+   "cond_successes": 0,
+   "diff": 0.0,
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "mcnemar_p": 1.0,
+   "discordant_base_only": 0,
+   "discordant_cond_only": 0,
+   "per_task": {
+    "PutCarrotOnPlateInScene-v0": {
+     "n": 2,
+     "base": 0,
+     "cond": 0
+    }
+   },
+   "holm_p": 1.0
+  }
+ },
+ "single_decision": {
+  "control": {
+   "episodes": 2,
+   "decisions": 24,
+   "d_donor": 0.0,
+   "d_floor": 0.11849307858695587,
+   "diff": -0.11849307858695587,
+   "diff_ci": [
+    -0.13501932844519615,
+    -0.10196682872871558
+   ],
+   "fc_rel_donor": 0.0,
+   "fc_rel_seed": 1.0608080079158149,
+   "fallback": 0.0,
+   "lookahead_state_diff": 0.0,
+   "diag_rel": 0.0,
+   "seconds": 6.472911188999812
+  },
+  "own_p1": {
+   "episodes": 2,
+   "decisions": 24,
+   "d_donor": 0.42310453609873855,
+   "d_floor": 0.14415200939401984,
+   "diff": 0.2789525267047187,
+   "diff_ci": [
+    0.07025068998336793,
+    0.4876543634260695
+   ],
+   "fc_rel_donor": 0.15104549176370105,
+   "fc_rel_seed": 1.0596322963635125,
+   "fallback": 0.08333333333333333,
+   "lookahead_state_diff": 0.0,
+   "diag_rel": null,
+   "seconds": 6.421683857838313
+  },
+  "real_0": {
+   "episodes": 2,
+   "decisions": 24,
+   "d_donor": 0.30843975922713673,
+   "d_floor": 0.12220352779453,
+   "diff": 0.18623623143260676,
+   "diff_ci": [
+    0.14579643371204534,
+    0.2266760291531682
+   ],
+   "fc_rel_donor": 1.0615022828181584,
+   "fc_rel_seed": 1.0619515279928844,
+   "fallback": 0.9166666666666666,
+   "lookahead_state_diff": 0.0,
+   "diag_rel": null,
+   "seconds": 14.45872742931048
+  }
+ },
+ "control_vs_baseline": {
+  "n": 2,
+  "base_successes": 0,
+  "cond_successes": 0,
+  "diff": 0.0,
+  "mcnemar_p": 1.0
+ }
+}

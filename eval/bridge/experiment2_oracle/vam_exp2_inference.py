@@ -28,6 +28,7 @@ import sys
 import numpy as np
 import torch
 from einops import rearrange
+from imaginaire.utils import misc
 
 sys.path.insert(0, "/home/3295540/mimic-video/eval/bridge/SimplerEnv")
 from simpler_env.policies.vam.video_action_model import VAMInference  # noqa: E402
@@ -97,8 +98,9 @@ class VAMExp2Inference(VAMInference):
                  "obs/language_embedding": v2w.encode_prompt(c["prompt"]).to(v2w.torch_dtype),
                  "num_conditional_frames": v2w.tokenizer.get_latent_num_frames(vid.shape[2]), "is_preprocessed": True}
         video, cond = v2w.get_mimic_data_and_condition(batch)
-        g = torch.Generator(device="cuda").manual_seed(1000 + seed)
-        eps = torch.randn(video.size(), generator=g, device="cuda", dtype=torch.float32).to(torch.bfloat16)
+        # the SAME start noise as the own context (generate_video: arch_invariant_rand(shape, seed)), so a
+        # difference to it comes from the future's content, not from another noise draw
+        eps = misc.arch_invariant_rand(tuple(video.size()), torch.float32, "cuda", seed).to(torch.bfloat16)
         v2w.scheduler.set_timesteps(35, device="cuda")
         sigma = v2w.scheduler.sigmas[self.stop_video_denoising_step].repeat(1).unsqueeze(1)
         pred = v2w.denoise(video + eps * rearrange(sigma, "b t -> b 1 t 1 1"), sigma, cond, use_cuda_graphs=False,

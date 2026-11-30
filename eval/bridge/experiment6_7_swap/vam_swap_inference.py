@@ -22,8 +22,8 @@ SWAP:
     real:static        training-style context whose future is the current
                        frame repeated 56 times (a future with no future)
     real:0             training-style context of the TRUE next 56 frames
-                       (lookahead with the normal policy), i.e. the oracle;
-                       frames past the episode end repeat the last one
+                       (lookahead with the normal policy, which keeps running past the
+                       episode limit in the copy), i.e. the oracle
 Donors that cannot exist (first decisions, end of the episode, bank shorter)
 fall back to the nearest available and are flagged (`fallback`).
 
@@ -41,6 +41,7 @@ import time
 import numpy as np
 import torch
 from einops import rearrange
+from imaginaire.utils import misc
 
 sys.path.insert(0, "/home/3295540/mimic-video/eval/bridge/SimplerEnv")
 from simpler_env.policies.vam.video_action_model import VAMInference  # noqa: E402
@@ -163,8 +164,9 @@ class VAMSwapInference(VAMInference):
                  "obs/language_embedding": self._v2w.encode_prompt(prompt).to(self._v2w.torch_dtype),
                  "num_conditional_frames": self._v2w.tokenizer.get_latent_num_frames(vid.shape[2]), "is_preprocessed": True}
         video, cond = self._v2w.get_mimic_data_and_condition(batch)
-        g = torch.Generator(device="cuda").manual_seed(1000 + seed)
-        eps = torch.randn(video.size(), generator=g, device="cuda", dtype=torch.float32).to(torch.bfloat16)
+        # the SAME start noise as the own context (generate_video: arch_invariant_rand(shape, seed)), so a
+        # difference to it comes from the future's content, not from another noise draw
+        eps = misc.arch_invariant_rand(tuple(video.size()), torch.float32, "cuda", seed).to(torch.bfloat16)
         self._v2w.scheduler.set_timesteps(35, device="cuda")
         sigma = self._v2w.scheduler.sigmas[self.stop_video_denoising_step].repeat(1).unsqueeze(1)
         pred = self._v2w.denoise(video + eps * rearrange(sigma, "b t -> b 1 t 1 1"), sigma, cond, use_cuda_graphs=False,
@@ -307,9 +309,9 @@ class VAMSwapInference(VAMInference):
                 a = VAMInference.step(self, img, self.task_description, ee, grip)
                 if self._la_tokens is not None:
                     break
-                obs, _, done, trunc, _ = env.step(np.concatenate([a["world_vector"], a["rot_axangle"], a["gripper"]]))
-                if done or trunc:
-                    break
+                # the episode limit is ignored: the simulation continues past it (the copy is never shown to
+                # the main episode), so a donor at decision k+d exists even near the end
+                obs, _, _done, _trunc, _ = env.step(np.concatenate([a["world_vector"], a["rot_axangle"], a["gripper"]]))
                 img = get_image_from_maniskill2_obs_dict(env, obs)
         finally:
             tok, self._la_capture = self._la_tokens, None
@@ -320,17 +322,14 @@ class VAMSwapInference(VAMInference):
         """Normal policy from the current decision; frames t+1 .. t+n of the twin (shorter if the episode ends)."""
         full, env, obs, diff = self._start_lookahead()
         self._la_capture, self._la_tokens = None, None
-        img, frames, ended = get_image_from_maniskill2_obs_dict(env, obs), [], False
+        img, frames, ended = get_image_from_maniskill2_obs_dict(env, obs), [], False  # ended: kept for the record, never set
         try:
             while len(frames) < n:
                 ee, grip = proprio(env)
                 a = VAMInference.step(self, img, self.task_description, ee, grip)
-                obs, _, done, trunc, _ = env.step(np.concatenate([a["world_vector"], a["rot_axangle"], a["gripper"]]))
+                obs, _, _done, _trunc, _ = env.step(np.concatenate([a["world_vector"], a["rot_axangle"], a["gripper"]]))
                 img = get_image_from_maniskill2_obs_dict(env, obs)
                 frames.append(img.copy())
-                if done or trunc:
-                    ended = len(frames) < n
-                    break
         finally:
             self._end_lookahead(full)
         return frames, diff, ended
