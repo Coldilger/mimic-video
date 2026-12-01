@@ -17,12 +17,17 @@ positions (Experiment 1, `ablation_sanity/future_removal_test.py`). Experiment
 tokens, the robot state, the instruction and the decoder seed stay the
 decision's own (`vam_swap_inference.py`).
 
-**Limit of this design at the deployed depth (stop=1).** The future positions
-at stop=1 are mostly the processed observation plus the instruction: their
-content depends little on the video seed (Experiment 9). A donor's future
-tokens therefore also carry the *donor's perception*, and a replacement that
-hurts cannot be read as "the decoder needs the correct forecast" without that
-caveat. This is the same confound Experiment 1 documents.
+**Limit of this design at the deployed depth (stop=1).** At stop=1 the future
+positions are dominated by the start noise: another video seed changes them by
+about 106% (relative L2; smoke, 2 Carrot episodes, 24 decisions). Every donor
+here therefore uses the *same* start noise (video seed 0), so a donor differs
+from the own tokens through its content, not through another noise draw. That
+content is not only a forecast: each donor's tokens are computed from the
+*donor's* observation and instruction, so they also carry the donor's
+perception, and a replacement that hurts cannot be read as "the decoder needs
+the correct forecast" without that caveat. This is the same confound
+Experiment 1 documents. (An earlier version of this paragraph said the content
+depends little on the video seed; the measurement contradicts it.)
 
 ## Conditions
 
@@ -77,5 +82,24 @@ bank: `outputs/exp67/bank<TAG>/<TASK>/`; `outputs` is a scratch symlink
 
 ## Status
 
-**2026-12-01: smoke runs (2 Carrot episodes, `control` + DIAG, `own:+1`, `real:0`) in progress; full
-runs not launched.**
+**2026-12-01: smoke runs passed, full runs queued (no closed-loop result yet).**
+Second smoke (2 Carrot episodes, 24 decisions per condition, jobs
+801765-801768, after the start-noise and episode-limit fixes; single-decision
+numbers only, far too few episodes for a conclusion):
+
+| condition | d(donor, own) | floor (video seed 1) | future-token change | fallback | lookahead state diff |
+|---|---|---|---|---|---|
+| `control` | 0.0000 | 0.1185 | 0.00 | 0 | 0 |
+| `own:+1` | 0.4343 | 0.1442 | 0.16 | 0 | 0 |
+| `real:static` | 0.5367 | 0.1078 | 0.43 | 0 | - |
+| `real:0` | 0.1602 | 0.1288 | 0.41 | 0 | 0 |
+
+The lookahead's next-decision tokens equal the main rollout's own next tokens
+exactly (0.0 at all 22 within-episode decisions). The smoke also shows one value
+of 0.41: it compares the last lookahead of episode 0 with the first decision of
+episode 1 (the lookahead runs past the episode limit since the fix), a flaw of
+the check only; `_flush` now clears it.
+
+Full design, 24 episodes per task, seed 0: `control` (stores the bank), `own`
+x4, `real` x2 on all four tasks; the `bank` conditions start when the bank is
+complete (`~/slurm_util/mimic_bank_gate.sh`).

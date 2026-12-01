@@ -30,7 +30,7 @@ from paired_stats import load_outcomes, paired_report  # noqa: E402
 
 RESULTS = HERE.parent / "SimplerEnv" / "results"
 REC = HERE.parents[2] / "outputs" / "exp67" / "records"
-SFX = "_smoke" if "--smoke" in sys.argv else ""
+SFX = "_smoke2" if "--smoke2" in sys.argv else "_smoke" if "--smoke" in sys.argv else ""
 CONDS = {
     "own_m2": ("own future tokens, 2 decisions earlier", "6"),
     "own_m1": ("own future tokens, 1 decision earlier", "6"),

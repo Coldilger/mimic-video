@@ -363,6 +363,7 @@ class VAMSwapInference(VAMInference):
                   f"floor={np.mean([r['d_floor'] for r in self._recs]):.4f} fallback={sum(r['fallback'] for r in self._recs)} "
                   f"lookahead_diff={max(diffs) if diffs else float('nan'):.2e} s/decision={np.mean([r['seconds'] for r in self._recs]):.1f}", flush=True)
         self._recs, self._own_fut, self._clips = [], [], []
+        self._diag_tok = None  # the lookahead may run past the episode end: never compare across episodes
 
     def close(self):
         self._flush()
