@@ -1,0 +1,46 @@
+episodes 96, decisions 1440, shape (5, 10), full future 384
+own vs executed, max abs (raw): 0.0
+available: {'noise2': 1440, 'own2': 1440, 'oracle': 1440, 'static': 1440, 'oracle_oth': 1380} non-finite: 0
+identical to own: {'noise2': 0, 'own2': 0, 'oracle': 0, 'static': 0, 'oracle_oth': 0}
+
+[all]
+| condition | n | rel: mean [95% CI] | median | p90 | p99 | max | cosine median |
+|---|---|---|---|---|---|---|---|
+| noise2 | 1440 | 26.1% [25.2, 27.0] | 25.2% | 50.8% | 79.9% | 105% | 0.971 |
+| own2 | 1440 | 8.4% [7.6, 9.3] | 4.3% | 18.7% | 67.5% | 114% | 0.999 |
+| oracle | 1440 | 10.4% [9.4, 11.7] | 5.6% | 22.3% | 74.3% | 124% | 0.999 |
+| static | 1440 | 26.4% [24.8, 28.0] | 17.2% | 69.0% | 105.2% | 123% | 0.986 |
+| oracle_oth | 1380 | 13.7% [12.3, 15.2] | 6.0% | 37.4% | 82.1% | 118% | 0.998 |
+paired by decision, rel(oracle) - rel(X):
+  oracle - own2: +2.0 pp [+1.2, +3.0], median +0.8, n=1440
+  oracle - noise2: -15.6 pp [-16.6, -14.7], median -15.4, n=1440
+  oracle - static: -16.0 pp [-17.3, -14.7], median -4.1, n=1440
+  oracle - oracle_oth: -3.4 pp [-4.5, -2.4], median +0.0, n=1380
+
+[full]
+| condition | n | rel: mean [95% CI] | median | p90 | p99 | max | cosine median |
+|---|---|---|---|---|---|---|---|
+| noise2 | 384 | 30.5% [29.3, 31.6] | 30.8% | 51.3% | 76.2% | 94% | 0.957 |
+| own2 | 384 | 8.3% [7.4, 9.2] | 4.6% | 20.0% | 51.6% | 67% | 0.999 |
+| oracle | 384 | 10.7% [9.6, 11.9] | 6.6% | 22.8% | 71.5% | 78% | 0.998 |
+| static | 384 | 43.1% [40.3, 45.6] | 41.7% | 94.9% | 107.2% | 108% | 0.910 |
+| oracle_oth | 368 | 13.8% [12.2, 15.5] | 8.4% | 32.2% | 73.0% | 77% | 0.997 |
+paired by decision, rel(oracle) - rel(X):
+  oracle - own2: +2.4 pp [+1.1, +3.7], median +1.0, n=384
+  oracle - noise2: -19.8 pp [-21.0, -18.6], median -20.9, n=384
+  oracle - static: -32.4 pp [-34.7, -29.9], median -28.6, n=384
+  oracle - oracle_oth: -3.0 pp [-4.4, -1.6], median -0.5, n=368
+
+by task (mean/median %):
+  PutCarrotOnPlateInScene-v0: noise2 31.0/28.7; own2 11.0/6.0; oracle 14.1/8.4; static 26.7/19.9; oracle_oth 15.8/7.4
+  PutEggplantInBasketScene-v0: noise2 18.3/8.8; own2 5.6/2.0; oracle 7.6/2.9; static 24.8/4.2; oracle_oth 9.4/3.3
+  PutSpoonOnTableClothInScene-v0: noise2 31.3/30.0; own2 11.1/5.9; oracle 12.8/7.7; static 28.8/20.7; oracle_oth 20.5/9.3
+  StackGreenCubeOnYellowCubeBakedTexInScene-v0: noise2 31.5/27.1; own2 8.8/4.8; oracle 10.1/5.5; static 27.1/18.8; oracle_oth 13.3/5.7
+
+by decision index (mean %): noise2 own2 oracle static oracle_oth
+  0-0: 32.8 9.2 10.9 41.9 11.8
+  1-2: 30.7 6.6 6.2 28.8 7.0
+  3-5: 29.9 11.0 10.8 30.2 14.4
+  6-11: 32.4 10.7 15.2 32.6 21.2
+  12-29: 4.4 2.2 3.3 3.7 3.0
+ANALYZE_EXIT=0
