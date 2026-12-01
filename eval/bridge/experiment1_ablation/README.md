@@ -460,6 +460,33 @@ the decoder's computation itself breaks. Mean-ablation, stale and both
 shuffles keep the decoder on-manifold (normal attention entropy, valid
 rotations).
 
+**Attention share, keys / values and actions on simulator rollouts
+(2026-12-01, `attention_shares.py`, jobs 801607-801610, `summarize_shares.py`).**
+Unchanged stop=1 baseline rollouts (46/96 successes: Carrot 9, Spoon 12, Stack 4,
+Eggplant 21), 1440 decisions; at each one the decoder is re-run on the same
+state and seed under every context. Share = cross-attention on the 2400 observed
+tokens (uniform 0.125). K/V change = relative L2 against `real`, mean over
+blocks, first denoising step. Action = relative L2 of the normalised action
+(whole chunk) against `real`.
+
+| context | n | observed share | entropy | keys obs / fut | values obs / fut | action change | translation | rot. error |
+|---|---|---|---|---|---|---|---|---|
+| real | 1440 | 0.123 | 0.737 | - | - | 0 | 0.045 | 0.006 |
+| zero | 1440 | 0.125 | 1.000 | 0.74 / 0.84 | 0.94 / 0.96 | 0.62 | 0.007 | 0.055 |
+| noise | 1440 | 0.125 | 0.837 | 1.27 / 1.29 | 1.82 / 1.72 | 0.63 | 0.010 | 0.052 |
+| mean | 1380 | 0.095 | 0.806 | 0.40 / 0.40 | 0.52 / 0.47 | 0.60 | 0.009 | 0.006 |
+| stale | 1440 | 0.083 | 0.765 | 0.42 / 0.45 | 0.56 / 0.54 | 0.92 (0.99 without decision 0) | 0.080 | 0.006 |
+| shuffle_perstep | 1440 | 0.152 | 0.765 | 0.99 / 0.84 | 1.35 / 1.07 | 0.77 | 0.036 | 0.005 |
+| shuffle_coherent | 1440 | 0.144 | 0.746 | 0.87 / 0.82 | 1.21 / 1.06 | 0.87 | 0.050 | 0.005 |
+
+Observed share of `real` per decision: mean 0.123, 5-95% 0.089-0.194, range
+0.077-0.221; per task Carrot 0.120, Spoon 0.126, Stack 0.135, Eggplant 0.118.
+The decoder spreads its attention over observed and future positions about as
+a uniform reader would. Every replacement reaches the keys and values and
+changes the action by 60-99%. `stale` equals `real` at decision 0 (by
+construction); `mean` misses one episode per task (60 decisions). The 16-clip
+open-loop measurement below gave 14% on real Bridge clips.
+
 **Mask / attention test (2026-10-28, `ablation_sanity/mask_attention_test.py`,
 results in `mask_attention_test.json`).** Two claims above rested on reading
 the code — that the decoder's cross-attention has no mask, and that the
