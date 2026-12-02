@@ -80,26 +80,39 @@ Records (scratch): `outputs/exp67/records/<cond>_seed<S><TAG>/<TASK>/episode_NNN
 bank: `outputs/exp67/bank<TAG>/<TASK>/`; `outputs` is a scratch symlink
 (`setup_scratch_links.sh`).
 
-## Status
+## Result (2026-12-02, 4 tasks x 24 episodes, seed 0)
 
-**2026-12-01: smoke runs passed, full runs queued (no closed-loop result yet).**
-Second smoke (2 Carrot episodes, 24 decisions per condition, jobs
-801765-801768, after the start-noise and episode-limit fixes; single-decision
-numbers only, far too few episodes for a conclusion):
+Check: `control` gives exactly Experiment 1's baseline, 46/96, with the same
+outcome in every episode. Full output: `analyze_exp67.out`
+(`analyze_exp67.py`; paired with `control`, exact McNemar, Holm over the nine
+conditions).
 
-| condition | d(donor, own) | floor (video seed 1) | future-token change | fallback | lookahead state diff |
-|---|---|---|---|---|---|
-| `control` | 0.0000 | 0.1185 | 0.00 | 0 | 0 |
-| `own:+1` | 0.4343 | 0.1442 | 0.16 | 0 | 0 |
-| `real:static` | 0.5367 | 0.1078 | 0.43 | 0 | - |
-| `real:0` | 0.1602 | 0.1288 | 0.41 | 0 | 0 |
+| future tokens from | point | success (control 46/96) | diff [95% CI] | Holm p |
+|---|---|---|---|---|
+| own, 2 decisions earlier | 7 | 1/96 | -46.9 pp [-55.2, -38.5] | 4e-13 |
+| own, 1 decision earlier | 7 | 13/96 | -34.4 pp [-43.8, -25.0] | 5e-08 |
+| own, 1 decision later | 7 | 13/96 | -34.4 pp [-44.8, -24.0] | 4e-07 |
+| own, 2 decisions later | 7 | 0/96 | -47.9 pp [-56.2, -39.6] | 3e-13 |
+| same task, another episode | 6 | 18/96 | -29.2 pp [-38.5, -19.8] | 7e-07 |
+| same table, another task (no Eggplant; control 25/72) | 6 | 8/72 | -23.6 pp [-33.3, -13.9] | 4e-04 |
+| other scene | 6 | 0/96 | -47.9 pp [-56.2, -39.6] | 3e-13 |
+| current frame repeated (no motion) | 7 | 1/96 | -46.9 pp [-55.2, -38.5] | 4e-13 |
+| true next 56 frames | 7 | 44/96 | -2.1 pp [-10.4, +6.2] | 0.82 |
 
-The lookahead's next-decision tokens equal the main rollout's own next tokens
-exactly (0.0 at all 22 within-episode decisions). The smoke also shows one value
-of 0.41: it compares the last lookahead of episode 0 with the first decision of
-episode 1 (the lookahead runs past the episode limit since the fix), a flaw of
-the check only; `_flush` now clears it.
+Single decision (same state, same decoder seed; mean L2 per step of the
+normalised action): the true future moves the action by 0.158 against 0.126
+for another video seed (+0.032 [+0.016, +0.049]); every other donor by
+0.47–1.29. A first decision without an earlier donor falls back to the nearest
+one (own -2: 13.3% of decisions, own -1: 6.7%, other scene: 20%); this can
+only make those losses smaller. The lookahead matched the main environment
+exactly (state difference 0).
 
-Full design, 24 episodes per task, seed 0: `control` (stores the bank), `own`
-x4, `real` x2 on all four tasks; the `bank` conditions start when the bank is
-complete (`~/slurm_util/mimic_bank_gate.sh`).
+**Reading.** mimic-video succeeds only with future tokens that fit the
+episode's actual next moments: its own and the true future work equally well,
+and everything else fails, including its own tokens from one decision (5
+steps) earlier or later. The cleanest pair is `real:static` vs `real:0`: same
+construction, same observed tokens, future = no motion (1/96) or the true
+motion (44/96), so the motion in the future tokens decides the action.
+
+**Limits.** The donors' tokens also carry what the donor saw (perception);
+`real:static` is unusual input (a video without motion); seed 0 only.
