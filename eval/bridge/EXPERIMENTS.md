@@ -26,39 +26,23 @@ LDA-1B forks, each with a model-specific implementation.
   closed-loop success to exactly **0% on every task at both settings** —
   the total-collapse finding is robust to the operating point, not an
   artifact of a bad one (vs. F1-VLA, where shuffling recovers to
-  near-baseline) — see `experiment1_ablation/README.md`. (An offline probe
+  near-baseline) — see `experiment1_ablation/README.md`. Caveat (thesis
+  §5.1): at `stop=1` the future tokens are also the decoder's main view of
+  the scene, so these ablations remove perception together with the
+  forecast; Experiments 6–7 replace only their content. (An offline probe
   also ran first; retired to `OFFLINE_PROBE_BACKLOG.md` — no held-out
   split, not a citable result.)
 - [`experiment2_oracle/`](experiment2_oracle/) — **Oracle injection.**
   Replace the predicted future with the ground-truth future, encoded
-  through each model's own pipeline. Tests whether a *perfect* forecast
-  would even be used if the model had one. Extends the case study in
-  mimic-video's own paper (arXiv:2512.15692, Section III / Fig. 2) — this
-  model's own authors already ran a version of this. **A live,
-  randomized-rollout probe is done**, rerun 2026-08-21 at the corrected
-  `stop=1` operating point (two independent runs agree closely): oracle's
-  predicted *position* comes out slightly *worse* than the trivial "arm
-  doesn't move" baseline at matching the real achieved position — a sign
-  flip from the `stop=23` reading (slightly better), flagged as a real but
-  small-sample observation, not yet treated as settled.
-  **2026-08-22: added the construction that actually matches F1-VLA's and
-  LDA-1B's own Exp2** (oracle's predicted *action* vs. the real driving
-  model's own action, not composed into a position) — oracle lands ~5-9x
-  closer to the real policy's own action than a zero-action guess does,
-  same shape as F1-VLA's finding. Combined with Exp1's own result (wrong
-  content is exactly as fatal as no content — ablated ≈ shuffled ≈ 0%),
-  this rules out "the decoder ignores content" and leaves only "mimic's own
-  forecast is already close to correct" — the opposite verdict from
-  F1-VLA's structural, content-blind dependency, reached by the same
-  two-experiment logic. See `experiment2_oracle/ORACLE_EXPERIMENT.md`'s
-  2026-08-22 update section. (An earlier offline replay-based probe also
-  existed; retired to `OFFLINE_PROBE_BACKLOG.md` — no held-out split, not a
-  citable result.)
-  **Closed-loop success rate with the oracle actually driving the robot —
-  the actual metric that case study reports — is not being pursued in this
-  thesis**, not an outstanding TODO — it needs live human teleoperation per
-  episode, out of scope here; see `experiment2_oracle/ORACLE_EXPERIMENT.md`'s
-  "Not pursued" section.
+  through the model's own pipeline, and compare actions at identical
+  states. **Recomputed 2026-12-01** (96 episodes, 1440 decisions, matched
+  observation, state and seeds): the real future changes the action by
+  10.4% of its norm, another sample of the model's own forecast by 8.4%,
+  another episode's future by 13.7%, the current frame repeated by 26.4%,
+  another decoder noise by 26.1% — the content of the future tokens does
+  move the action. Earlier numbers in this repository are superseded.
+  Closed loop with the real future: Experiment 7 (`experiment6_7_swap/`,
+  44/96 vs. 46/96).
 - [`experiment3_cost/`](experiment3_cost/) — **Cost per decision.**
   Characterizes how much inference-time compute each model actually spends
   on its world-model computation, and at what latency/success-rate
@@ -100,3 +84,27 @@ rotation as matrix rows (no Euler conversion), and uses 480×640 frames and
 a 5-frame history at 5 Hz both in training and at evaluation. The other two
 models' wrappers do not convert the simulator pose to Bridge's convention
 (LDA-1B: actions affected; F1-VLA: rotation state only).
+
+## Follow-up experiments (advisor's list) — status 2026-12-06
+
+Same paired protocol (96 episodes, seed 0, Wilson / bootstrap 95% CIs,
+exact McNemar). Thesis chapter 6.
+
+- [`experiment6_7_swap/`](experiment6_7_swap/) — **Experiments 6–7,
+  future-token replacement and horizon shift** (points 1 and 6). Done:
+  another episode of the same task 18/96, another task 8/72 (control
+  25/72), another scene 0/96, own tokens ±1–2 decisions 0–13/96 against
+  46/96; real next 56 frames 44/96, still future 1/96.
+- [`experiment8_conflict/`](experiment8_conflict/) — **Experiment 8,
+  instruction–foresight conflict** (point 7). Done: the action follows the
+  instruction encoded in the future tokens (future of B: 0/96).
+- [`experiment9_depth/`](experiment9_depth/) — **Experiment 9, compute vs.
+  performance** (point 4). Done: denoising depth (flat k = 0–4, 9/96 at
+  k = 16, 47/96 averaged over four seeds) and replanning rate.
+- [`experiment11_backbone/`](experiment11_backbone/) — **Experiment 11,
+  no Bridge video finetune** (point 5). Done: 1/96 vs. 46/96, confounded
+  with adaptation to Bridge images.
+- [`point10_by_task/`](point10_by_task/) — **Results by task** (point 10).
+  Done: no effect differs significantly between the four tasks
+  (p ≥ 0.056).
+- Experiment 10 (perturbed starts, point 8): not started.
