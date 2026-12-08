@@ -79,6 +79,8 @@ pairs, both directions); the observed-frame tokens carry the rest.
 | B | B | 0/96 | 0/96 | 18/96 | 0/96 |
 
 Paired: obs A/fut A → obs A/fut B −47.9 pp [−56.2, −39.6], p < 0.0001;
+obs A/fut A → obs B/fut A +2.1 pp [−3.1, +7.3], p = 0.73 (3 / 5 discordant;
+`../paired_stats.py` `paired_report`, 2026-12-08);
 obs B/fut B → obs B/fut A +50.0 pp [+42.7, +57.3], p < 0.0001. Per task
 (success / moved A's object / moved the other, of 24): obs A/fut B Carrot
 0/0/0, Eggplant 0/0/0, Spoon 0/0/4, Stack 0/0/16; obs B/fut B Spoon 0/0/3,
