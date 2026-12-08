@@ -7,6 +7,9 @@ seedavg: at every decision the video model is run with N different seeds
     directly; the 6D rotation rows are averaged and re-orthonormalised by
     VAMInference._pose_from_lowdim. With one seed in VIDEO_SEEDS this is the
     baseline policy run with that video seed (seed 0 == production).
+    DECODER_SEED (default 0, as in Experiment 9) sets the decoder's seed; with
+    VIDEO_SEEDS=s and DECODER_SEED=s this is exactly the production pipeline
+    called with seed=s (Video2World2ActionPipeline passes one seed to both).
 
     Purpose: separate two explanations of the success drop at deep k
     (README, "Closed loop", point 4). If the drop comes from committing to
@@ -41,6 +44,7 @@ class SeedAveragePipeline(nn.Module):
         self.video2world_pipeline = video2world_pipeline
         self.world2action_pipeline = world2action_pipeline
         self.video_seeds = video_seeds
+        self.decoder_seed = int(os.environ.get("DECODER_SEED", "0"))
         self._n_calls = 0
 
     @torch.no_grad()
@@ -62,12 +66,12 @@ class SeedAveragePipeline(nn.Module):
                 state_B_HO_O=state_B_HO_O,
                 crossattn_emb=emb.reshape(emb.shape[0], -1, emb.shape[-1]),
                 context_timesteps_B_1=sigma.unsqueeze(1),
-                seed=0, use_cuda_graphs=use_cuda_graphs,
+                seed=self.decoder_seed, use_cuda_graphs=use_cuda_graphs,
             ).float())
         stack = torch.stack(actions)  # (N, B, H, 10)
         if self._n_calls < 3:  # log the first decisions: chunk shape and how far the seeds disagree
             spread = (stack - stack.mean(0)).norm(dim=-1).mean().item() if len(actions) > 1 else 0.0
-            print(f"[seedavg] seeds={self.video_seeds} chunk={tuple(stack.shape[1:])} "
+            print(f"[seedavg] seeds={self.video_seeds} decoder_seed={self.decoder_seed} chunk={tuple(stack.shape[1:])} "
                   f"mean |a_s - mean| = {spread:.4f}, mean |a| = {stack.norm(dim=-1).mean().item():.4f}")
         self._n_calls += 1
         return stack.mean(0)

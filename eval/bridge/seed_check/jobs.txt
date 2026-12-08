@@ -1,0 +1,8 @@
+seed1 PutCarrotOnPlateInScene-v0 814173
+seed1 PutEggplantInBasketScene-v0 814174
+seed1 PutSpoonOnTableClothInScene-v0 814175
+seed1 StackGreenCubeOnYellowCubeBakedTexInScene-v0 814176
+seed2 PutCarrotOnPlateInScene-v0 814177
+seed2 PutEggplantInBasketScene-v0 814178
+seed2 PutSpoonOnTableClothInScene-v0 814179
+seed2 StackGreenCubeOnYellowCubeBakedTexInScene-v0 814180
