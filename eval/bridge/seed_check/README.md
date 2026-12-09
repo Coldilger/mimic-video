@@ -51,3 +51,7 @@ gripper or arm dimension pushed out of range) is not yet examined, and
 seed 1 was not split. Every mimic-video closed-loop result in this thesis
 uses decoder noise sample 0; how typical that sample is among decoder
 seeds is not known from three seeds.
+
+Note on the mechanism: the seed is fixed per call, so with seed s the same
+starting noise is used at every decision of every episode; a seed is one
+fixed noise sample for the whole run, not a draw per decision.
