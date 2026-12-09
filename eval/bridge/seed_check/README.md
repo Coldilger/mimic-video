@@ -25,16 +25,29 @@ the same 96 episodes (`paired_stats.paired_report`):
 | 1 | 25/96 | [18.3, 35.6] | −21.9 pp [−32.3, −11.5] | 0.0002 | 26 / 5 | 6 / 11 / 7 / 1 | 51 | 50 |
 | 2 | 1/96 | [0.2, 5.7] | −46.9 pp [−56.3, −37.5] | <0.0001 | 46 / 1 | 0 / 0 / 1 / 0 | 26 | 43 |
 
-**Not yet interpreted.** Before reading this as "mimic-video's success
-depends on the fixed noise sample", the wrapper must reproduce seed 0
-exactly on all 96 episodes (the Experiment 9 smoke check covered only 2
-episodes). Running (jobs in `jobs.txt`, all paired with seed 0):
+## Wrapper check and video/decoder split (2026-12-09, jobs 815326-815337, all `EVAL_EXIT=0`)
 
-- `v0d0`: video seed 0, decoder seed 0 through the same wrapper (must give
-  46/96, episode by episode);
-- `v2d0` / `v0d2`: seed 2 only in the video model / only in the decoder,
-  to locate which fixed noise sample matters.
+Same 96 episodes, paired with the seed-0 baseline. `v{V}d{D}` = video-model
+seed V, decoder seed D.
 
-Note on the mechanism: the seed is fixed per call, so with seed s the same
-starting noise is used at every decision of every episode; a seed is one
-fixed noise sample for the whole run, not a draw per decision.
+| condition | success | Wilson 95% | diff vs seed 0 [95% CI] | McNemar p | lost / gained | Carrot / Eggplant / Spoon / Stack | grasped | moved correct object |
+|---|---|---|---|---|---|---|---|---|
+| `v0d0` | 46/96 | [38.2, 57.8] | 0.0 pp [0.0, 0.0] | 1.0 | 0 / 0 | 9 / 21 / 12 / 4 | 61 | 64 |
+| `v2d0` | 44/96 | [36.2, 55.8] | −2.1 pp [−10.4, +5.2] | 0.80 | 9 / 7 | 9 / 22 / 10 / 3 | 67 | 65 |
+| `v0d2` | 1/96 | [0.2, 5.7] | −46.9 pp [−55.2, −38.5] | <0.0001 | 45 / 0 | 0 / 0 / 1 / 0 | 21 | 44 |
+
+**What this shows.**
+- The wrapper reproduces the production seed-0 run exactly: all 96 episode
+  outcomes identical. The seed-1/seed-2 drops above are not a wrapper artefact.
+- Changing only the video model's seed to 2 changes 16 of 96 outcomes in
+  both directions with no net effect (interval rules out drops larger than
+  about 10 pp).
+- Changing only the decoder's seed to 2 reproduces the full seed-2 collapse
+  (1/96). The collapse comes from the decoder's fixed starting noise, not
+  from the video model's.
+
+**What it does not show.** Why decoder noise sample 2 fails (e.g. a
+gripper or arm dimension pushed out of range) is not yet examined, and
+seed 1 was not split. Every mimic-video closed-loop result in this thesis
+uses decoder noise sample 0; how typical that sample is among decoder
+seeds is not known from three seeds.
