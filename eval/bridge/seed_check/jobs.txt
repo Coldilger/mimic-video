@@ -6,3 +6,15 @@ seed2 PutCarrotOnPlateInScene-v0 814177
 seed2 PutEggplantInBasketScene-v0 814178
 seed2 PutSpoonOnTableClothInScene-v0 814179
 seed2 StackGreenCubeOnYellowCubeBakedTexInScene-v0 814180
+v0d0 PutCarrotOnPlateInScene-v0 815326
+v0d0 PutEggplantInBasketScene-v0 815327
+v0d0 PutSpoonOnTableClothInScene-v0 815328
+v0d0 StackGreenCubeOnYellowCubeBakedTexInScene-v0 815329
+v2d0 PutCarrotOnPlateInScene-v0 815330
+v2d0 PutEggplantInBasketScene-v0 815331
+v2d0 PutSpoonOnTableClothInScene-v0 815332
+v2d0 StackGreenCubeOnYellowCubeBakedTexInScene-v0 815333
+v0d2 PutCarrotOnPlateInScene-v0 815334
+v0d2 PutEggplantInBasketScene-v0 815335
+v0d2 PutSpoonOnTableClothInScene-v0 815336
+v0d2 StackGreenCubeOnYellowCubeBakedTexInScene-v0 815337
