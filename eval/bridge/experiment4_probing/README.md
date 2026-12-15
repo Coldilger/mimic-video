@@ -266,3 +266,24 @@ live-rollout loop, not a one-line change.
       future pose, nonlinearly (unlike F1-VLA and mimic-video's own
       world-model-specific representations, neither of which recovers pose
       under any probe family tried).
+
+## Ridge intercept flaw: rerun (2026-12-14, job 832299, `probe_fixed.py`)
+
+`ridge_fit_predict` (shared with F1-VLA and LDA-1B) has no intercept and the
+targets are not centred, so on standardised features its predictions have
+mean zero on the train split and it cannot output the targets' mean.
+Features re-extracted (lost in the October scratch purge) with the same
+code, finetuned checkpoint, 40 episodes × 10 samples, horizon 5; the
+original probe reproduces the recorded numbers exactly.
+
+| target | original | + intercept | + intercept, episode-grouped CV |
+|---|---|---|---|
+| current pose | −251.4% | −31.0% | **+2.9%** |
+| future delta | +0.6% | −0.2% | **−0.2%** |
+
+Reading: the −251% was an artefact of the probe. With the fix, the pooled
+features carry almost nothing of the current pose (+3% over the constant)
+and nothing of the future delta. As for F1-VLA, the null on the future is
+weak evidence on its own, because the same readout barely finds the current
+pose either. Same rerun for F1-VLA: current +12%, future −1%; LDA-1B:
+current +82%, future +59%.
