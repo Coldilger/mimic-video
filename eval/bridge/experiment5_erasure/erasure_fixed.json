@@ -1,0 +1,50 @@
+{
+ "features": "../experiment4_probing/features_finetuned.npz",
+ "n": 400,
+ "chance": 0.03333333333333333,
+ "before": {
+  "current": 2.8579584563606577,
+  "future": -0.17043244699547208,
+  "episode_acc": 1.0,
+  "distortion": 0.0
+ },
+ "erase_episode": {
+  "current": -6.727914868217786,
+  "future": 0.1840244975642233,
+  "episode_acc": 0.05333333333333334,
+  "distortion": 0.5593588533756103
+ },
+ "erase_current": {
+  "current": 0.0,
+  "future": -0.3131583526663593,
+  "episode_acc": 0.9466666666666667,
+  "distortion": 0.35484001550341265
+ },
+ "erase_random": [
+  {
+   "current": -3.4840095781534566,
+   "future": 0.2623160270455485,
+   "distortion": 0.4145748986494883
+  },
+  {
+   "current": 2.521599702753436,
+   "future": -0.49490146544135805,
+   "distortion": 0.2894959936142959
+  },
+  {
+   "current": 4.127398051774995,
+   "future": -0.4339241021815451,
+   "distortion": 0.2824754103546047
+  },
+  {
+   "current": -16.08940792571646,
+   "future": -0.32480473787171155,
+   "distortion": 0.27435313662765565
+  },
+  {
+   "current": -1.8220169313670591,
+   "future": -0.1214243972343856,
+   "distortion": 0.35703229912091056
+  }
+ ]
+}
