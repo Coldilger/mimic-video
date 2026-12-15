@@ -1,0 +1,40 @@
+{
+ "features": "../experiment4_probing/features_finetuned.npz",
+ "n": 400,
+ "a_current_from_features": {
+  "mean": -23.966613092726686,
+  "min": -33.5193305588804,
+  "max": -18.145876564406638,
+  "wd": 1.0,
+  "epochs": 4
+ },
+ "b_future_from_features": {
+  "mean": -10.255701241779885,
+  "min": -15.793156672942308,
+  "max": -4.858823469367705,
+  "wd": 1.0,
+  "epochs": 4
+ },
+ "c_future_from_current_pose": {
+  "mean": 2.212066069316071,
+  "min": 1.6152499954688162,
+  "max": 2.694072308732117,
+  "wd": 1.0,
+  "epochs": 3
+ },
+ "d_future_from_pose_and_features": {
+  "mean": -6.115474141986669,
+  "min": -7.705921013287915,
+  "max": -3.203939245942145,
+  "wd": 1.0,
+  "epochs": 4
+ },
+ "d_conditional_gain_pp": -8.32754021130274,
+ "e_residual_future_from_features": {
+  "mean": -12.523409791142308,
+  "min": -16.011694436932107,
+  "max": -7.454123387173043,
+  "wd": 1.0,
+  "epochs": 4
+ }
+}
