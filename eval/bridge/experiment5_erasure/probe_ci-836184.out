@@ -1,0 +1,12 @@
+../experiment4_probing/features_finetuned.npz: n=400 dim=4096 episodes=40 k=4 repeats=5
+  repeat 1/5 done
+  repeat 2/5 done
+  repeat 3/5 done
+  repeat 4/5 done
+  repeat 5/5 done
+  current         -0.1%  [-4.9, +3.9]
+  future          +0.0%  [-0.2, +0.3]
+  future_pose     +0.5%  [-1.1, +1.8]
+  future_both     +0.0%  [-0.2, +0.3]
+  residual        +0.1%  [-0.2, +0.4]
+  conditional     -0.5%  [-1.8, +1.1]
